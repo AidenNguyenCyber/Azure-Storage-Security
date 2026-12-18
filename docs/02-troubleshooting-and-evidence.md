@@ -14,7 +14,7 @@ I captured the corrected subnet placement, a successful baseline read, a rejecti
 
 The first deployment showed `az104-rg6`, the resource group used for a load balancer exercise, rather than the intended `rg-az104-lab`. That made checking the VNet's Overview an early checkpoint. My notes describe **Move → Move to another resource group** as the correction where appropriate, followed by verifying the destination group.
 
-This was a useful reminder to check where the resource actually lives. Selecting an account, VNet, or similarly named resource from a previous lab can produce convincing results for the wrong environment.
+Check the resource group on the VNet's Overview page before continuing. A similarly named resource from a previous lab can lead to configuring or testing the wrong environment.
 
 ### VM2 was on the wrong subnet
 
@@ -108,7 +108,7 @@ These checks use different credentials. The portal can authorize blob operations
 |---|---|---|
 | Both VMs are denied | SAS expiry/start time, exact blob path, read permission, protocol, endpoint, and subnet rule | First establish one valid request from the intended allowed client; then repeat the comparison with the same URL. |
 | Both VMs can read the blob after restriction | Current firewall scope, extra subnet/IP rules, exceptions, VM identity, and stale downloads | Confirm selected-network access is saved, verify each NIC, and issue fresh requests from the two VM desktops. |
-| VM2 is denied but its IP looks wrong | NIC subnet and private address | Correct placement before using the result as evidence for the planned topology. |
+| VM2 is denied but its IP looks wrong | NIC subnet and private address | Correct the NIC placement, then repeat the comparison between the intended subnets. |
 | The request times out | DNS resolution, outbound TCP 443, NSGs, and the VM's outbound path | Diagnose connectivity separately; a timeout is not the expected HTTP access-denied response. |
 | The blob works on one browser tab but not another | Fresh response versus cached content or an existing download | Close old InPrivate sessions and check the newest response/file. |
 | Workstation remains blocked after an IPv4 rule | Current public egress address, VPN/proxy use, and whether the rule was saved | Compare the address actually used by the workstation with the allow rule; do not substitute its private LAN address. |

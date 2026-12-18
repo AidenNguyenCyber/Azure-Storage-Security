@@ -92,13 +92,13 @@ I also worked through two other storage checks:
 
 Both are covered in [Troubleshooting and evidence](docs/02-troubleshooting-and-evidence.md). I included the response text without the signed URLs or account and session details.
 
-## What I learned
+## Access control findings
 
-**A denied request needs context.** I needed to verify the client, subnet, credential, and current rule set before deciding that the test proved what I intended.
+**Check the source of a denied request.** VM2's initial subnet was also outside the allowlist, so a denial there would have looked correct. Verifying the client, subnet, credential, and saved rules made the comparison reliable.
 
 **A private container can still use a public endpoint.** Private container access blocks anonymous reads. It does not mean the account has a private endpoint, and it does not stop an authorized request from an allowed network.
 
-**Portal access and blob access are different checks.** Being able to open a storage account's settings does not prove that the same client can read its data. The portal's data authorization method also matters. I used Access key for the container operations and a SAS for the direct blob requests. See [portal authorization](https://learn.microsoft.com/en-us/azure/storage/blobs/authorize-data-operations-portal) and [firewall scope](https://learn.microsoft.com/en-us/azure/storage/common/storage-network-security-limitations).
+**Check data access separately from account settings.** Opening a storage account's settings checks management access. Reading a blob also depends on network rules and data authorization. I used Access key for the container operations and a SAS for the direct blob requests. See [portal authorization](https://learn.microsoft.com/en-us/azure/storage/blobs/authorize-data-operations-portal) and [firewall scope](https://learn.microsoft.com/en-us/azure/storage/common/storage-network-security-limitations).
 
 **The exact blob name matters.** My upload became `proof.txt.txt`. I kept that path in the signed URL instead of shortening it to the intended filename.
 

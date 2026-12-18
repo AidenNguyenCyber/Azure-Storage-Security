@@ -84,7 +84,7 @@ Get-NetIPAddress -AddressFamily IPv4 |
 
 In **AppVNet → Connected devices**, confirm that VM1 is in `AllowedSubnet` and VM2 is in `BlockedSubnet`. The recorded addresses were `10.10.1.4` and `10.10.2.4`; dynamic addresses may differ in another deployment. Open Edge **inside each VM session** so requests originate from the intended VM.
 
-**Checkpoint:** both sessions work, the subnets are correct, and outbound HTTPS is available. A timeout is not evidence that the storage firewall rejected a request.
+Before testing storage, confirm that both VM sessions work, each VM is on the correct subnet, and outbound HTTPS is available. Investigate a timeout as a connectivity problem before drawing conclusions about the storage firewall.
 
 ## 3. Create the storage account and private blob
 
@@ -200,7 +200,7 @@ Only the workstation should change from denied to allowed. The original evidence
 | Workstation still denied | Current public IPv4, VPN/proxy path, propagation time, valid SAS, and whether the client is Azure-hosted in the same region |
 | Portal opens but blob data fails | Separate management access from data access; check both the network rule and the portal's selected authorization method |
 
-Storage firewall restrictions affect data-plane operations. They do not remove management-plane permission to change the account's networking. Some portal container operations can use the control plane, so seeing a container name alone is not sufficient proof that blob contents are readable. The [firewall limitations](https://learn.microsoft.com/en-us/azure/storage/common/storage-network-security-limitations) explain this distinction.
+Storage firewall restrictions affect data-plane operations. They do not remove management-plane permission to change the account's networking. Some portal container operations can use the control plane, so verify a blob read separately from listing the container. The [firewall limitations](https://learn.microsoft.com/en-us/azure/storage/common/storage-network-security-limitations) explain this distinction.
 
 ### Review questions
 

@@ -30,7 +30,7 @@ Resolve-DnsName -Name $blobHost
 Test-NetConnection -ComputerName $blobHost -Port 443
 ```
 
-A successful TCP test shows that the client can establish that connection. It does not prove the storage service will authorize the blob request. Likewise, a timeout is not the same result as a completed HTTP 403 response.
+A successful TCP test confirms connectivity to the endpoint. The blob request must still pass storage authorization. A timeout needs connectivity checks; an HTTP 403 means the service received and rejected the request.
 
 Keep using the normal blob hostname with the service endpoint. This lab does not expect a private-endpoint DNS record or a private destination address.
 
