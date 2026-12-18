@@ -2,7 +2,7 @@
 
 ![Azure Storage Security — red panda guarding a data vault](assets/azure-storage-security-red-panda-banner.png)
 
-## What I built
+## Project overview
 
 I tested how Azure Storage handles two machines using the same valid signed link when only one machine is on an allowed subnet.
 
@@ -10,16 +10,18 @@ I placed two Windows Server VMs on separate subnets, uploaded a text file to a p
 
 The SAS granted permission to read the blob, while the storage firewall checked where the request came from. I also caught a setup mistake: VM2 had landed on the wrong subnet. Its request would have been denied there too, so I had to correct its placement before the comparison was useful.
 
-The pages below cover the setup, the subnet correction, the access tests, and commands for repeating them.
+The guides below contain the configuration steps, the corrected subnet setup, the observed access results, and commands for repeating the tests.
 
-## Start here
+## Project documentation
 
-| If you want to… | Read this |
+The README summarizes the access-control experiment. These files contain the full implementation and evidence.
+
+| Document | Contents |
 |---|---|
-| Build the environment and repeat the access tests | [Complete lab guide](docs/01-storage-access-lab.md) |
-| See what happened, including the subnet fix and access errors | [Troubleshooting and evidence](docs/02-troubleshooting-and-evidence.md) |
-| Check the configuration and collect fresh test results | [Validation commands](docs/03-validation-commands.md) |
-| Run the optional blob-read check | [Test-StorageBlobAccess.ps1](scripts/Test-StorageBlobAccess.ps1) |
+| [Storage access implementation guide](docs/01-storage-access-lab.md) | Create the network, VMs, storage account, blob and SAS; configure access rules; repeat the access tests. |
+| [Results and troubleshooting](docs/02-troubleshooting-and-evidence.md) | Actual test results, screenshots, the VM2 subnet correction, and the storage access errors. |
+| [Access validation commands](docs/03-validation-commands.md) | Read-only checks to inspect networking and test access on a later run. |
+| [Optional blob-access PowerShell script](scripts/Test-StorageBlobAccess.ps1) | Helper for testing a blob request; it was not run during the documented lab. |
 
 ## Environment
 
@@ -59,7 +61,7 @@ flowchart TB
 
 This diagram shows the expected final access pattern. A service endpoint keeps the storage account's public endpoint; it does not assign the account a private IP. The subnet rule permits a network source and does not give a VM a blob data role. [Microsoft's networking documentation](https://learn.microsoft.com/en-us/azure/storage/common/storage-network-security) explains these two checks.
 
-## How I ran the experiment
+## Implementation and verification
 
 I changed the network rules in stages while keeping the blob and SAS link constant within each set of tests.
 
@@ -73,7 +75,7 @@ My screenshots show the corrected VM placement, a successful blob read, VM2's `A
 
 For each browser check, I used a fresh InPrivate session inside the machine being tested. If the file downloaded, I opened the new copy. An old download could otherwise make a blocked request appear to have worked.
 
-### The subnet mistake that mattered
+### Troubleshooting: VM2 was placed on the wrong subnet
 
 VM2 initially had `10.10.0.4` on `snet-eastus-3`, instead of an address on `BlockedSubnet`. That network would also have been denied by the storage firewall. If I had stopped at the access error, I would have missed the incorrect VM placement.
 
@@ -83,14 +85,14 @@ I changed the subnet on VM2's existing network interface and confirmed its new a
 
 *VM1 is on AllowedSubnet at 10.10.1.4; VM2 is on BlockedSubnet at 10.10.2.4. The Bastion resource is listed separately.*
 
-## Other storage work included here
+## Additional storage configuration
 
 I also worked through two other storage checks:
 
 - **Lifecycle management:** I started configuring a rule to move base blobs to Cool storage after more than 30 days without modification. The screenshot shows the rule editor; I did not capture a saved policy or completed tier change.
 - **Azure Files access:** a portal operation returned HTTP 403 and suggested storage networking as a possible cause. The troubleshooting notes cover the portal access error and the checks I would make next. An SMB share test is not recorded.
 
-Both are covered in [Troubleshooting and evidence](docs/02-troubleshooting-and-evidence.md). I included the response text without the signed URLs or account and session details.
+Both are documented in [Results and troubleshooting](docs/02-troubleshooting-and-evidence.md). I included the response text without the signed URLs or account and session details.
 
 ## Access control findings
 
@@ -102,9 +104,9 @@ Both are covered in [Troubleshooting and evidence](docs/02-troubleshooting-and-e
 
 **The exact blob name matters.** My upload became `proof.txt.txt`. I kept that path in the signed URL instead of shortening it to the intended filename.
 
-## Repeating the lab
+## Reproduce the lab and validate access
 
-Start with the [lab guide](docs/01-storage-access-lab.md). The [validation page](docs/03-validation-commands.md) adds read-only configuration checks and an optional PowerShell helper for recording fresh HTTP results. I used the portal and browser for the original tests. The helper is available for a future run and has not been tested against that deployment.
+Start with the [storage access implementation guide](docs/01-storage-access-lab.md). The [access validation commands](docs/03-validation-commands.md) include read-only configuration checks and an optional PowerShell helper for recording fresh HTTP results. I used the portal and browser for the original tests. The helper is available for a future run and has not been tested against that deployment.
 
 The original handout retained this environment for a later exercise. The guide includes both pause/resume steps and cleanup once the lab is no longer needed. Private endpoints, versioning, and additional recovery features were planned for the next exercise.
 

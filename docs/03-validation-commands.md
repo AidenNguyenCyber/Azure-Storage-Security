@@ -1,8 +1,8 @@
-# Commands for repeating the checks
+# Access validation commands
 
 [Back to the project overview](../README.md)
 
-I used the portal and Edge for the recorded lab. This page adds commands I can use when I repeat it. They check configuration and access; they do not create resources, change firewall rules, or generate a SAS.
+I used the Azure portal and Edge for the recorded lab. The commands below help repeat the tests and inspect the configuration. They do not create resources, change firewall rules, or generate a SAS.
 
 ## 1. Confirm which machine is sending the request
 

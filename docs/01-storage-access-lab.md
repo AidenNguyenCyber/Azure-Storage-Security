@@ -1,4 +1,4 @@
-# Lab guide: control access to a private Azure blob
+# Storage access implementation guide
 
 [Back to the project overview](../README.md) · [Troubleshooting and evidence](02-troubleshooting-and-evidence.md)
 

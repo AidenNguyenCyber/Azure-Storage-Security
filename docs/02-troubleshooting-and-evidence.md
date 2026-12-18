@@ -2,7 +2,7 @@
 
 [Project overview](../README.md) · [Complete lab procedure](01-storage-access-lab.md)
 
-## What the experiment tested
+## Access-control test and expected behavior
 
 I used the same read-only shared access signature (SAS) to request the same private blob from VM1, VM2, and a Windows 11 workstation. I changed the storage account's network rules while keeping the credential and file constant. That let me compare the network rules without changing the blob permission at the same time.
 
