@@ -10,11 +10,9 @@ I placed two Windows Server VMs on separate subnets, uploaded a text file to a p
 
 The SAS granted permission to read the blob, while the storage firewall checked where the request came from. I also caught a setup mistake: VM2 had landed on the wrong subnet. Its request would have been denied there too, so I had to correct its placement before the comparison was useful.
 
-The guides below contain the configuration steps, the corrected subnet setup, the observed access results, and commands for repeating the tests.
-
 ## Project documentation
 
-The README summarizes the access-control experiment. These files contain the full implementation and evidence.
+The implementation details, screenshots, troubleshooting, and validation commands are organized in the following files.
 
 | Document | Contents |
 |---|---|
@@ -59,7 +57,7 @@ flowchart TB
     storage --> blob
 ```
 
-This diagram shows the expected final access pattern. A service endpoint keeps the storage account's public endpoint; it does not assign the account a private IP. The subnet rule permits a network source and does not give a VM a blob data role. [Microsoft's networking documentation](https://learn.microsoft.com/en-us/azure/storage/common/storage-network-security) explains these two checks.
+The diagram shows the intended access pattern. A service endpoint uses the storage account's public endpoint; it does not assign the account a private IP. The subnet rule permits a network source and does not give a VM a blob data role. [Microsoft's networking documentation](https://learn.microsoft.com/en-us/azure/storage/common/storage-network-security) explains these two checks.
 
 ## Implementation and verification
 
