@@ -16,7 +16,7 @@ Get-NetIPAddress -AddressFamily IPv4 |
     Select-Object InterfaceAlias, IPAddress, PrefixLength
 ```
 
-VM1 should be on `10.10.1.0/24`; VM2 should be on `10.10.2.0/24`. My retained capture shows `.4` on each. Dynamic addresses can differ when the lab is rebuilt, so check the subnet as well as the address.
+VM1 should be on `10.10.1.0/24`; VM2 should be on `10.10.2.0/24`. My screenshot shows `.4` on each. Dynamic addresses can differ when the lab is rebuilt, so check the subnet as well as the address.
 
 ## 2. Separate connectivity from blob authorization
 
@@ -105,7 +105,7 @@ Run each command only after configuring its corresponding stage. Repeat that sta
 | Another HTTP status | Investigate that status; do not count it as the expected network denial. |
 | No HTTP status | The request did not complete. Check DNS, HTTPS egress, TLS, proxy settings, and connectivity. |
 
-The script is an optional documentation helper for Windows PowerShell 5.1 or PowerShell 7 on Windows. It targets the Azure public-cloud Blob hostname used by this lab. It was not run against the original lab deployment, and its output is not presented as historical evidence.
+The helper supports Windows PowerShell 5.1 or PowerShell 7 on Windows and the Azure public-cloud Blob hostname used here. I have not run it against the lab deployment; the results elsewhere in this project came from my browser tests.
 
 To save a new result locally:
 

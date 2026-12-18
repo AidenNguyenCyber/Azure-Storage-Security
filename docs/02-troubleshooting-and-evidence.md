@@ -4,9 +4,9 @@
 
 ## What the experiment tested
 
-I used the same read-only shared access signature (SAS) to request the same private blob from VM1, VM2, and a Windows 11 workstation. I changed the storage account's network rules while keeping the credential and file constant. This made it possible to separate two questions: **does this request have permission to read the blob, and is its source network permitted?**
+I used the same read-only shared access signature (SAS) to request the same private blob from VM1, VM2, and a Windows 11 workstation. I changed the storage account's network rules while keeping the credential and file constant. That let me compare the network rules without changing the blob permission at the same time.
 
-I captured the corrected subnet placement, a successful baseline read, a rejection during the VM2 test, and the saved final firewall configuration. I did not capture separate final browser results for all three clients after adding the workstation rule. The complete acceptance matrix in the procedure is what I would verify when repeating the lab.
+I captured the corrected subnet placement, a successful baseline read, a rejection during the VM2 test, and the saved final firewall configuration. I did not capture separate final browser results for all three clients after adding the workstation rule. I would use the full test matrix in the procedure when repeating the lab.
 
 ## 1. Check the environment before interpreting a denial
 
@@ -30,7 +30,7 @@ I opened **vm26 → IP configurations → ipconfig1**, confirmed that the privat
 
 ![Connected devices showing VM1 and VM2 on their intended subnets](../images/01-subnet-placement.webp)
 
-*Evidence E01: the corrected NIC addresses and subnet names. I could now compare the intended two subnets.*
+*E01: VM1 and VM2 are now on the two subnets I intended to compare.*
 
 I used Bastion to enter each VM's desktop and opened Edge inside that session. Running `hostname` before testing helped distinguish the two otherwise similar Windows desktops. The browser's execution location matters: opening the link on the local workstation would test the workstation, even if a Bastion session was open beside it.
 
@@ -50,11 +50,11 @@ The recorded browser response displayed:
 Azure Storage lab baseline
 ```
 
-*Evidence E02: exact response-body excerpt from the successful baseline read.*
+*E02: the text returned by the baseline request.*
 
 The container remained private while the storage account initially accepted requests from all networks. The read-only SAS supplied the authorization to read the object. Public network access and anonymous blob access were separate settings in this experiment.
 
-The browser evidence also exposed the beginning of a signed URL. Browser address bars and the identifying details in the Files error are omitted from this public documentation; the relevant response text is preserved here.
+The browser capture included a signed URL, so I have included the response text here without the address bar. The Files error excerpt also leaves out account and session details.
 
 ### Keep the comparison controlled
 
@@ -62,7 +62,7 @@ I generated one HTTPS-only, read-only blob SAS, left its allowed-IP field blank,
 
 For each test, I opened a fresh InPrivate window. If Edge downloaded the file, I checked the newest download instead of reopening an old local copy. A previously downloaded file can still open after access has been revoked; that does not demonstrate a new successful storage request.
 
-An expired SAS is another possible confounder. When resuming the lab, generate a fresh short-lived SAS from an allowed client and use that same replacement URL for every source. Do not change credentials between the allowed and blocked tests.
+An expired SAS can also change the result. When resuming the lab, generate a fresh short-lived SAS from an allowed client and use that same replacement URL for every source. Do not change credentials between the allowed and blocked tests.
 
 ## 3. Interpret the storage rejection
 
@@ -73,7 +73,7 @@ After restricting storage access, the VM2 test recorded this response:
 <Message>This request is not authorized to perform this operation.</Message>
 ```
 
-*Evidence E03: the relevant error code and message, with the signed URL and request identifiers omitted.*
+*E03: the error code and message from VM2. The signed URL and request identifiers are left out.*
 
 The intended restricted state had `Microsoft.Storage` enabled on `AllowedSubnet` and a storage virtual network rule authorizing that subnet. `BlockedSubnet` had neither an allow rule nor a competing exception. A valid SAS did not make VM2 an allowed network source.
 
@@ -96,7 +96,7 @@ After the subnet-only test, I added the Windows 11 workstation's current public 
 
 ![Saved storage networking configuration showing one virtual network and one IPv4 rule](../images/04-selected-network-rules.webp)
 
-*Evidence E04: saved selected-network configuration after adding the client exception. The counts alone do not identify the subnet or prove every client result; the recorded procedure identifies the retained rule as AppVNet/AllowedSubnet.*
+*E04: the saved rules after adding the client exception. My notes identify the VNet rule as AppVNet/AllowedSubnet; this summary screen shows only the counts.*
 
 The workstation rule was intended to restore its data access while leaving VM2 outside the allowlist. I kept the two final checks distinct: browse `labdata` in the portal using **Access key**, then request the blob through the SAS URL in a fresh browser session.
 
@@ -130,9 +130,9 @@ A separate storage screenshot shows the **Add a rule → Base blobs** editor wit
 
 ![Lifecycle rule editor with a last-modified age of 30 days and a Cool tier action](../images/05-lifecycle-rule-draft.webp)
 
-*Evidence E05: the rule's configuration in the editor. It does not show the rule saved or a blob's tier changing.*
+*E05: the rule editor with the 30-day condition and Cool action selected. Saving the rule and observing a tier change still need checking.*
 
-This preserves the lifecycle work without presenting an editor screen as an executed policy. To complete a repeat exercise, save the intended rule, confirm its scope and enabled state, and inspect an eligible blob's properties after policy processing. Lifecycle processing is asynchronous; Microsoft's [lifecycle management overview](https://learn.microsoft.com/en-us/azure/storage/blobs/lifecycle-management-overview) describes the policy execution behavior. The 30-day value in this screenshot was a condition on blob age, not a promise that an immediate transition would occur.
+To finish this exercise, save the intended rule, confirm its scope and enabled state, and inspect an eligible blob's properties after policy processing. Lifecycle processing is asynchronous; Microsoft's [lifecycle management overview](https://learn.microsoft.com/en-us/azure/storage/blobs/lifecycle-management-overview) describes the policy execution behavior. The 30-day value in this screenshot was a condition on blob age, not a promise that an immediate transition would occur.
 
 ### Azure Files: portal access error
 
@@ -144,11 +144,11 @@ Error code: 403
 This request is not authorized to perform this operation.
 ```
 
-*Evidence E06: exact identifying fields from the Azure Files portal error, with account/session details omitted.*
+*E06: the Azure Files error fields, with account and session details left out.*
 
-The portal suggested that the storage account's networking settings might be blocking access. That is the next diagnostic lead, rather than a confirmed root cause. Check the account's selected-network rules and the client's egress address, then the applicable authorization method and permissions. Retry the same Files operation from the intended allowed client after any correction.
+The portal suggested that the storage account's networking settings might be blocking access. I had not confirmed the cause yet. Check the account's selected-network rules and the client's egress address, then the applicable authorization method and permissions. Retry the same Files operation from the intended allowed client after any correction.
 
-This observation documents a portal data-access failure. It does not establish that an SMB share was mounted or that a share-level access test succeeded.
+I recorded the portal access error but no SMB mount or share-level test result.
 
 ## 7. Review questions
 
@@ -179,6 +179,6 @@ A subnet rule does not distinguish individual VMs on the same allowed subnet. Fo
 | E05 | Original lifecycle editor screenshot | Last-modified condition and Cool action being configured |
 | E06 | Files error excerpt | Separate Azure Files portal 403 observation |
 
-These notes bring together my **Secure Azure Storage access** execution record, the revised **AZ-104 Storage Handout 1**, and the six storage screenshots. The full sequence for reproducing the work is in the [lab procedure](01-storage-access-lab.md).
+The [lab procedure](01-storage-access-lab.md) has the full sequence for repeating these checks. It follows **Secure Azure Storage access** and the revised **AZ-104 Storage Handout 1**.
 
-Handout 1 refers to a later exercise covering private endpoints, blob soft delete, and versioning. Those are continuation topics, not completed implementations demonstrated by this record. Retain the lab resources when continuing that sequence; use the procedure's pause/resume and cleanup guidance when returning to or finishing the environment.
+Handout 1 refers to a later exercise covering private endpoints, blob soft delete, and versioning. Those topics remain follow-up work. Retain the lab resources when continuing that sequence; use the procedure's pause/resume and cleanup guidance when returning to or finishing the environment.

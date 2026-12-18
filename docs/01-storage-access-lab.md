@@ -4,7 +4,7 @@
 
 This guide rebuilds the storage access experiment: use one read-only shared access signature (SAS) from two Windows Server VMs and a Windows 11 workstation, then change the storage account's network rules. Keeping the blob and URL constant helps isolate the effect of those rules.
 
-The steps below describe the procedure and expected results. The [troubleshooting and evidence page](02-troubleshooting-and-evidence.md) records the original run. Optional [PowerShell validation commands](03-validation-commands.md) support repeat testing.
+Follow the steps below to repeat the test. My results and setup corrections are on the [troubleshooting page](02-troubleshooting-and-evidence.md), with optional [PowerShell checks](03-validation-commands.md) for a new run.
 
 ## 1. Plan the environment
 
@@ -56,7 +56,7 @@ Review **Networking** before creating each VM. The public IPs provide explicit o
 
 **Azure Bastion was used in the recorded run.** Open **VM → Connect → Bastion**, select the available `AppVNet-bastion` connection, and sign in with that VM's local administrator credentials. Repeat for VM2.
 
-To rebuild dedicated Bastion, follow the [portal quickstart](https://learn.microsoft.com/en-us/azure/bastion/quickstart-host-portal). Use a dedicated `AzureBastionSubnet`, sized `/26` or larger, and the required Bastion network configuration. An unused range such as `10.10.3.0/26` fits this address plan; it is a reproduction example, not a recorded address. Ensure the VM's NSG permits Bastion's private RDP path. Keep the VM public IPs while they remain the egress method.
+To rebuild dedicated Bastion, follow the [portal quickstart](https://learn.microsoft.com/en-us/azure/bastion/quickstart-host-portal). Use a dedicated `AzureBastionSubnet`, sized `/26` or larger, and the required Bastion network configuration. An unused range such as `10.10.3.0/26` fits this address plan; use it as an example when rebuilding the lab. I did not record the original Bastion subnet range. Ensure the VM's NSG permits Bastion's private RDP path. Keep the VM public IPs while they remain the egress method.
 
 **Optional direct RDP:** on each VM, open **Networking → Network settings → Create port rule → Inbound port rule**. Use these settings only if choosing this connection method:
 
@@ -107,7 +107,7 @@ Open **Storage accounts → Create** and use the following configuration. Portal
 | Portal authorization default | Leave default Microsoft Entra authorization unchecked if shown |
 | Encryption | Microsoft-managed keys; optional infrastructure encryption left at its default |
 
-Select **Review + create**, verify the settings, and deploy. These creation choices reproduce the supplied lab; the Azure Files options do not constitute a completed file-share deployment.
+Select **Review + create**, verify the settings, and deploy. These are the account settings used by the lab. Creating the account with Azure Files options does not deploy or test an SMB share.
 
 ### Upload the baseline file
 
@@ -218,7 +218,7 @@ For continued study, record the resource names, region, subnet assignments, conn
 
 When resuming, start both VMs, confirm their subnet assignments, and recheck the workstation's public IPv4. From an allowed client, generate a new read-only SAS if the old one has expired. Use the same new URL for every comparison in that test round.
 
-The source handout retained these resources for a follow-on exercise. This repository does not claim that the referenced private endpoint, versioning, or soft-delete tasks were completed. Keep resources only if they are still needed for that planned work.
+The next exercise was intended to cover private endpoints, versioning, and soft delete. Those tasks are still follow-up work. Keep the resources if you plan to continue with them.
 
 When finished, remove the temporary workstation rule and any temporary direct-RDP rule. Remove the private `SAS-URL.txt` copy and let the short-lived SAS expire; deleting the local file does not revoke the token. If the resource group is dedicated to this lab, inspect its contents before deleting it through **Resource groups → rg-az104-lab → Delete resource group**. For a shared group, remove only the lab-owned resources and their dependencies. Check that dedicated Bastion, disks, NICs, and public IPs are not left behind unintentionally.
 

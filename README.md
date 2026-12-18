@@ -4,13 +4,13 @@
 
 ## What I built
 
-I built a small Azure environment to test a practical question: **if two machines have the same valid signed link, can I allow one to read a file and block the other?**
+I tested how Azure Storage handles two machines using the same valid signed link when only one machine is on an allowed subnet.
 
 I placed two Windows Server VMs on separate subnets, uploaded a text file to a private blob container, and used the same read-only shared access signature (SAS) from both machines. I then restricted the storage account to one subnet and added a temporary public IPv4 rule for my Windows 11 client.
 
-The useful part was seeing how the controls work together. The SAS grants permission to read the blob. The storage firewall checks the request's network origin. A request needs to satisfy both. I also caught a setup mistake that could have made the test look successful for the wrong reason: VM2 had landed on the wrong subnet.
+The SAS granted permission to read the blob, while the storage firewall checked where the request came from. I also caught a setup mistake: VM2 had landed on the wrong subnet. Its request would have been denied there too, so I had to correct its placement before the comparison was useful.
 
-This repository contains the lab procedure, the problems I worked through, the evidence I kept, and commands for repeating the checks.
+The pages below cover the setup, the subnet correction, the access tests, and commands for repeating them.
 
 ## Start here
 
@@ -26,9 +26,9 @@ This repository contains the lab procedure, the problems I worked through, the e
 | Component | Lab configuration |
 |---|---|
 | Resource group | `rg-az104-lab` |
-| Virtual network | `AppVNet` — `10.10.0.0/16` |
-| Allowed subnet | `AllowedSubnet` — `10.10.1.0/24` |
-| Blocked subnet | `BlockedSubnet` — `10.10.2.0/24` |
+| Virtual network | `AppVNet`, `10.10.0.0/16` |
+| Allowed subnet | `AllowedSubnet`, `10.10.1.0/24` |
+| Blocked subnet | `BlockedSubnet`, `10.10.2.0/24` |
 | VM1 | Windows Server 2025 Datacenter: Azure Edition; `10.10.1.4` |
 | VM2 | Same Windows Server image; `10.10.2.4` after correcting its subnet |
 | VM access | Azure Bastion; the guide also explains the restricted direct-RDP option |
@@ -69,7 +69,7 @@ I changed the network rules in stages while keeping the blob and SAS link consta
 | 2. Subnet restriction | Selected networks; only `AllowedSubnet`; no client IP rule or exceptions | Expected allow | Expected deny | Expected deny |
 | 3. Workstation exception | Keep `AllowedSubnet` and add the client's public IPv4 | Expected allow | Expected deny | Expected allow |
 
-The retained evidence shows the corrected VM placement, a successful blob read, an `AuthorizationFailure` response from the VM2 test, and the saved selected-network configuration with one VNet rule and one IPv4 rule. I did not keep a separate browser capture for every cell in the final matrix, so the table above is the acceptance test to repeat, rather than a list of individually captured results.
+My screenshots show the corrected VM placement, a successful blob read, VM2's `AuthorizationFailure`, and the saved configuration with one VNet rule and one IPv4 rule. I did not capture every client at every stage. The table lists the expected results to check on a repeat run.
 
 For each browser check, I used a fresh InPrivate session inside the machine being tested. If the file downloaded, I opened the new copy. An old download could otherwise make a blocked request appear to have worked.
 
@@ -85,12 +85,12 @@ I changed the subnet on VM2's existing network interface and confirmed its new a
 
 ## Other storage work included here
 
-I kept two additional observations with the main lab so they remain useful when I review storage later:
+I also worked through two other storage checks:
 
-- **Lifecycle management:** the captured rule editor shows base blobs last modified more than 30 days ago moving to Cool storage. It records the rule being configured; it does not show a completed tier change.
-- **Azure Files access:** a portal operation returned HTTP 403 and identified storage networking as a possible cause. The troubleshooting notes explain what I would check next. This is an access-error record, not a successful SMB share test.
+- **Lifecycle management:** I started configuring a rule to move base blobs to Cool storage after more than 30 days without modification. The screenshot shows the rule editor; I did not capture a saved policy or completed tier change.
+- **Azure Files access:** a portal operation returned HTTP 403 and suggested storage networking as a possible cause. The troubleshooting notes cover the portal access error and the checks I would make next. An SMB share test is not recorded.
 
-Both are covered in [Troubleshooting and evidence](docs/02-troubleshooting-and-evidence.md). The signed URLs and unrelated account/session details from the raw browser captures are omitted; the relevant response text is preserved.
+Both are covered in [Troubleshooting and evidence](docs/02-troubleshooting-and-evidence.md). I included the response text without the signed URLs or account and session details.
 
 ## What I learned
 
@@ -104,13 +104,13 @@ Both are covered in [Troubleshooting and evidence](docs/02-troubleshooting-and-e
 
 ## Repeating the lab
 
-Start with the [lab guide](docs/01-storage-access-lab.md). The [validation page](docs/03-validation-commands.md) adds read-only configuration checks and an optional PowerShell helper for recording fresh HTTP results. These commands were added while documenting the project; the original evidence comes from the portal and browser tests.
+Start with the [lab guide](docs/01-storage-access-lab.md). The [validation page](docs/03-validation-commands.md) adds read-only configuration checks and an optional PowerShell helper for recording fresh HTTP results. I used the portal and browser for the original tests. The helper is available for a future run and has not been tested against that deployment.
 
-The original handout retained this environment for a later exercise. The guide includes both pause/resume steps and cleanup once the lab is no longer needed. Private endpoints, versioning, and additional recovery features were follow-on topics, not completed work claimed by this repository.
+The original handout retained this environment for a later exercise. The guide includes both pause/resume steps and cleanup once the lab is no longer needed. Private endpoints, versioning, and additional recovery features were planned for the next exercise.
 
 ## References
 
-The procedure and case study were assembled from my **Secure Azure Storage access** report, the revised **AZ-104 Storage Handout 1**, and the six related storage captures. The pages above preserve the main lab and the additional lifecycle and Azure Files observations.
+This lab follows **Secure Azure Storage access** and the revised **AZ-104 Storage Handout 1**. The screenshots and response excerpts come from my run.
 
 - [Storage network access rules](https://learn.microsoft.com/en-us/azure/storage/common/storage-network-security)
 - [Configure virtual network rules](https://learn.microsoft.com/en-us/azure/storage/common/storage-network-security-virtual-networks)
