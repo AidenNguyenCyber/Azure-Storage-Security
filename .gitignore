@@ -1,0 +1,7 @@
+# Local credentials and validation output
+SAS-URL.txt
+*sas-url*.txt
+.env
+.env.*
+results/
+*.log
